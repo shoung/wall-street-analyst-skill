@@ -1,6 +1,6 @@
 # v2 verification — 2027-01-01 (Asia/Taipei)
 
-Baseline: d6b4de5d394fc36e5421e61647f0a907d908d8d9. Reviewed both original workflows and official SEC, TWSE, TPEx and Agent Skills/OpenClaw documentation. Two independent directories were authored and checked as standalone copies.
+Baseline: d6b4de5d394fc36e5421e61647f0a907d908d8d9. Reviewed both original workflows and official SEC, TWSE, TPEx and Agent Skills documentation. Two independent directories were authored and checked as standalone copies.
 
 ## Automated (Python 3.12.16, standard library)
 
@@ -14,4 +14,4 @@ TWSE and TPEx Swagger JSON returned HTTP 200. With public sample identifiers 233
 
 SEC API routes and filing data model checked against official docs; SEC time-cutoff, missing units and conflicting same-day filing selection tested on synthetic records. No live SEC request because use of an authorized real contact in SEC_USER_AGENT is required. MOPS filings, original-filing interpretation, US prices and rates, other exchange financial-industry/CF statements, provider credentials not live-tested. No actual portfolio or transaction, user account, paid data, or live orders accessed.
 
-No end-to-end OpenClaw/Codex installation in a user environment nor multi-model A/B/C investment accuracy test. Isolated package test verifies file/CLI portability, not agent behavior. Exact financial source and decision quality remain subject to verification as directed in each skill. A later benchmark should compare same historical cutoff and data packet, no Skill vs v1 vs v2 with matched budget and factual/math/provenance/abstention metrics; distinguish same-model roles from true isolated agents.
+No end-to-end agent-runtime installation in a user environment at this original verification nor multi-model A/B/C investment accuracy test. Isolated package test verifies file/CLI portability, not agent behavior. Exact financial source and decision quality remain subject to verification as directed in each skill. A later benchmark should compare same historical cutoff and data packet, no Skill vs v1 vs v2 with matched budget and factual/math/provenance/abstention metrics; distinguish same-model roles from true isolated agents.

@@ -9,17 +9,14 @@
 
 ## Installation
 
-OpenClaw 現行 [Skills CLI](https://docs.openclaw.ai/cli/skills) 支援本機資料夾安裝，各 Skill 只要安裝所需目錄：
+兩個目錄符合 [Agent Skills](https://agentskills.io/specification) 格式。先取得倉庫，再把所需的完整 Skill 目錄（含 SKILL.md、references、scripts）匯入支援 Agent Skills 的工具。可只安裝其中之一。
 
     git clone https://github.com/shoung/wall-street-analyst-skill.git
     cd wall-street-analyst-skill
-    openclaw skills install ./skills/wall-street-analyst
-    openclaw skills install ./skills/investment-committee
-    openclaw skills list
 
-只執行所需的那個 install。若已有同名 skill，確認要替換舊版後才依 CLI 說明覆蓋。不要同時保留舊根目錄 skill 與新版同名 skill。本 repo v2 不再將根目錄當單一 Skill。第一次更新 v1 請依新版安裝各套目錄；舊版內容可於 Git 歷史取得，不自動移除使用者的既有安裝與資料。
+若已有同名 Skill，確認要替換舊版後才更新。v2 不再把 repo 根目錄當作單一 Skill。舊版內容可於 Git 歷史取得，不自動移除既有安裝與資料。
 
-其他支援 [Agent Skills](https://agentskills.io/specification) 的 Agent 可複製指定整個目錄到它支援的 skills 路徑。Codex 專案範圍直接從 clone 目錄執行（將 PROJECT 換成自己的專案路徑）：
+Codex 專案範圍安裝範例（將 PROJECT 換成自己的專案路徑）：
 
     mkdir -p PROJECT/.agents/skills
     cp -r skills/wall-street-analyst PROJECT/.agents/skills/
