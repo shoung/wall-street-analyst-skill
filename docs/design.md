@@ -1,0 +1,3 @@
+# Two independent financial research skills (v2)
+
+Each directory under skills/ is portable and has its own SKILL.md, references, scripts, and rules. Neither imports or triggers the other. The repository duplicates only the common data/validation scripts and source guide so each install works without the repository; regression tests ensure equality. The analyst is a configurable financial modeling skill; the committee independently researches, validates, challenges and synthesizes evidence. Both default to official, dated sources; current exchange snapshots cannot serve as historic data. Missing or contradictory information gates quantitative conclusions. Use Python 3.10+ standard library; no paid API credential, secret, or network dependency for offline checks.
