@@ -2,10 +2,11 @@
 name: investment-committee
 description: 以可追溯的時點資料、分工投資委員會與獨立稽核，研究使用者指定的上市證券、配置或投資論點；適合需要比較多種證據、分析風險、估值及作出有條件投資研究結論的情境。不執行交易。
 license: MIT
-compatibility: Python 3.10+ and network access for optional data tools; works with an Agent Skills-compatible host.
 ---
 
 # 投資委員會
+
+執行環境：選配資料工具需 Python 3.10+ 與網路；支援 Agent Skills 的主機可直接使用，缺少工具時請依資料來源規範降級。
 
 將可查證的資訊轉成研究決議，而非預測承諾。先理解使用者目標，再以不同職能獨立提出論點、質疑與驗證。最終由 PM（主持人）綜合證據判斷，不使用多數投票決定、不把角色數或討論輪數當成信心。
 

@@ -2,10 +2,11 @@
 name: wall-street-analyst
 description: 以可追溯、時點一致的公開財務及市場資料研究股票、公司、產業、估值與風險。適用於個股分析、基本面比較、估值情境、財報與投資論點檢驗；不是交易執行或獲利保證。
 license: MIT
-compatibility: Python 3.10+ and network access for optional data tools; works with an Agent Skills-compatible host.
 ---
 
 # 華爾街分析師
+
+執行環境：選配資料工具需 Python 3.10+ 與網路；支援 Agent Skills 的主機可直接使用，缺少工具時請依資料來源規範降級。
 
 ## 執行流程
 
