@@ -121,6 +121,57 @@ def scan(payload):
     else: note="Partial coverage; do not infer no other qualifying symbols from this result."
     return {"baseline":baseline,"week_sessions":sessions,"coverage":{"scope":scope,"level":level,"source_url":coverage["source_url"],"eligible_instruments":eligible,"excluded_instruments":excluded,"unverified_instruments":unverified,"complete_price_series":complete,"incomplete_price_series":incomplete,"prices_per_session":covered_sessions,"qualification_count":len(rows),"note":note},"rows":rows,"thresholds":{"absolute_daily_pct_strictly_greater_than":20,"absolute_weekly_pct_strictly_greater_than":30}}
 
+def profit_evidence(raw, cutoff):
+    """Validate source metadata; source truth and latest-report status require research."""
+    try:
+        if not isinstance(raw,dict) or raw.get("basis")!="reported_diluted_ttm" or not valid_url(raw.get("source_url")):
+            return None
+        v=Decimal(str(raw["value"]))
+        end=day(raw["period_end"])
+        published=dt.datetime.fromisoformat(raw["published_at"].replace("Z","+00:00"))
+        today=cutoff.astimezone(ZoneInfo("America/New_York")).date()
+        if not v.is_finite() or published.tzinfo is None or published>cutoff or end>published.astimezone(ZoneInfo("America/New_York")).date() or not 0<=(today-end).days<=366:
+            return None
+        currency=raw["currency"]
+        if not isinstance(currency,str) or len(currency)!=3 or not currency.isascii() or not currency.isalpha() or currency!=currency.upper():
+            return None
+        return {**raw,"value":decstr(v)}
+    except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation):
+        return None
+
+def pe_evidence(raw, final_session):
+    try:
+        if not isinstance(raw,dict) or raw.get("basis")!="trailing_reported_diluted" or raw.get("date")!=final_session or not valid_url(raw.get("source_url")):
+            return None
+        v=Decimal(str(raw["value"]))
+        if not v.is_finite() or v<=0: return None
+        return {**raw,"value":decstr(v)}
+    except (ValueError,KeyError,TypeError,InvalidOperation):
+        return None
+
+def publishable(payload):
+    """Price candidates require verified identity, positive reported TTM EPS and valid trailing P/E."""
+    stamp=dt.datetime.fromisoformat(payload["as_of"].replace("Z","+00:00"))
+    if stamp.tzinfo is None: raise ValueError("as_of must include timezone")
+    result=scan(payload)
+    by_id={i["id"]:i for i in payload["instruments"]}
+    eligible=[]; nonpositive=0; pending=0; invalid_pe=0
+    for row in result["rows"]:
+        eps=profit_evidence(by_id[row["id"]].get("eps_ttm"),stamp)
+        if not row["identity_verified"] or eps is None:
+            pending+=1
+        elif Decimal(eps["value"])<=0:
+            nonpositive+=1
+        else:
+            pe=pe_evidence(by_id[row["id"]].get("pe_ttm"),result["week_sessions"][-1])
+            if pe is None:
+                invalid_pe+=1
+            else:
+                eligible.append({**row,"eps_ttm":eps,"pe_ttm":pe})
+    result["profitability"]={"price_candidates":len(result["rows"]),"positive":len(eligible),"nonpositive":nonpositive,"unverified":pending,"invalid_or_unverified_pe":invalid_pe,"basis":"reported_diluted_ttm","cutoff":stamp.isoformat()}
+    result["rows"]=eligible
+    return result
+
 def grouped_candidates(snap):
     # Candidate numeric screen only. Each symbol's identity/class & corporate actions
     # must be checked from dated documents before publication.
@@ -139,14 +190,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="mode",required=True)
     w=sub.add_parser("period");w.add_argument("--as-of",required=True)
-    for n in ("scan","grouped"):
+    for n in ("scan","grouped","publishable"):
         q=sub.add_parser(n);q.add_argument("input");q.add_argument("--out")
     a=p.parse_args()
     try:
         if a.mode=="period": result=week_bounds(a.as_of)
         else:
             src=json.loads(Path(a.input).read_text(encoding="utf-8"))
-            result=scan(src) if a.mode=="scan" else grouped_candidates(src)
+            result={"scan":scan,"grouped":grouped_candidates,"publishable":publishable}[a.mode](src)
         text=json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+"\n"
         out=getattr(a,"out",None)
         if out:

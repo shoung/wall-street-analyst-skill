@@ -82,4 +82,46 @@ class GroupedTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.dict(os.environ,{},clear=True):
             with self.assertRaises(ValueError): G.get_api_key()
+
+class ProfitGateTests(unittest.TestCase):
+    def test_ttm_positive_only(self):
+        p=payload([(t,[100,140,140,140,140],'common') for t in ('POS','ZERO','NEG','MISSING','FUTURE','STALE','ADJUSTED','BASIC')])
+        p['as_of']='2027-01-03T09:00:00+08:00'
+        eps=lambda value,**kw: {'value':value,'period_end':'2026-09-30','published_at':'2026-11-05T16:05:00-05:00','basis':'reported_diluted_ttm','currency':'USD','source_url':'https://example.org/filing',**kw}
+        p['instruments'][0]['eps_ttm']=eps('0.01')
+        p['instruments'][0]['pe_ttm']={'value':'14000','date':SESSIONS[-1],'basis':'trailing_reported_diluted','source_url':URL}
+        p['instruments'][1]['eps_ttm']=eps('0')
+        p['instruments'][2]['eps_ttm']=eps('-0.01')
+        p['instruments'][4]['eps_ttm']=eps('9',published_at='2027-01-03T09:01:00+08:00')
+        p['instruments'][5]['eps_ttm']=eps('9',period_end='2025-09-30')
+        p['instruments'][6]['eps_ttm']=eps('9',basis='adjusted_diluted_ttm')
+        p['instruments'][7]['eps_ttm']=eps('9',basis='reported_basic_ttm')
+        r=M.publishable(p)
+        self.assertEqual([x['ticker'] for x in r['rows']],['POS'])
+        self.assertEqual(r['rows'][0]['eps_ttm']['value'],'0.01')
+        self.assertEqual(r['profitability']['nonpositive'],2)
+        self.assertEqual(r['profitability']['unverified'],5)
+    def test_missing_period_or_invalid_profit(self):
+        p=payload([('UNVER',[100,140,140,140,140],'unverified'),('NAN',[100,140,140,140,140],'common')])
+        p['as_of']='2027-01-03T09:00:00+08:00'
+        eps={'value':'5','period_end':'2026-09-30','published_at':'2026-11-05T16:05:00-05:00','basis':'reported_diluted_ttm','currency':'USD','source_url':'https://example.org/filing'}
+        p['instruments'][0]['eps_ttm']=eps
+        p['instruments'][1]['eps_ttm']={**eps,'value':'NaN'}
+        r=M.publishable(p)
+        self.assertEqual(r['rows'],[])
+        self.assertEqual(r['profitability']['unverified'],2)
+
+    def test_valid_positive_trailing_pe(self):
+        p=payload([(t,[100,140,140,140,140],'common') for t in ('VALID','MISSING','ZERO','NEG','INF','FORWARD','STALE')])
+        p['as_of']='2027-01-03T09:00:00+08:00'
+        eps={'value':'4','period_end':'2026-09-30','published_at':'2026-11-05T16:05:00-05:00','basis':'reported_diluted_ttm','currency':'USD','source_url':'https://example.org/filing'}
+        pe={'value':'35','date':SESSIONS[-1],'basis':'trailing_reported_diluted','source_url':URL}
+        for i in p['instruments']: i['eps_ttm']=eps
+        for ix,override in [(0,{}),(2,{'value':'0'}),(3,{'value':'-35'}),(4,{'value':'Infinity'}),(5,{'basis':'forward'}),(6,{'date':BASE})]:
+            p['instruments'][ix]['pe_ttm']={**pe,**override}
+        r=M.publishable(p)
+        self.assertEqual([x['ticker'] for x in r['rows']],['VALID'])
+        self.assertEqual(r['rows'][0]['pe_ttm']['value'],'35')
+        self.assertEqual(r['profitability']['invalid_or_unverified_pe'],6)
+
 if __name__=='__main__': unittest.main()

@@ -19,6 +19,12 @@
 - 個股確認用 [Nasdaq historical quotes](https://www.nasdaq.com/market-activity/stocks/aapl/historical) 類型的正式收盤頁、[StockAnalysis 個股歷史](https://stockanalysis.com/stocks/aapl/history/)（將 AAPL 換成已確認代號；區分 Close / Adj. Close、盤後價、交易貨幣；用原始資料確認 split-only 基礎，不能直接假設 Adj. Close 是 split-only）、公司公告/交易所公司行動。若只拿到未調整價格，查證分割/反分割/ADR比率並在整個比較窗口使用同一股數基礎; 股息總報酬不是本報定義。查不到可驗證的 close 或調整，標待核。資料提供者的藥物臨床或併購等等新聞原因需另證實。
 - 記錄 scope、日期、來源/取用時間、原始資料 row count 或榜單範圍、排除數、可計算數、缺資料和截斷；即使全週全部查到候選榜，不代表全市場都被掃描。缺資料/停牌條件須說明，無名單時區分「在已查範圍無達門檻」與「未能完成查核」。
 
+## TTM EPS 與有效正值本益比篩選（僅超漲超跌名單）
+
+- 首選公司最新已發布 10-Q／10-K／20-F／6-K、IR 報表及 [SEC EDGAR Company Facts API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) 的 EarningsPerShareDiluted；可信資料供應者的 GAAP/IFRS trailing twelve months diluted EPS 若能核實期末及公開時點可用。稀釋 EPS 使用原始報告準則，排除 adjusted、forward、單季 EPS、basic EPS 代替稀釋 EPS。校對股別／ADR 比率、拆併股與幣別；非美元原幣 EPS 可保留幣別，符號不需要換匯。
+- 選本次截至時間以前最新可確認的完整連續 12 個月，四個已公布非重疊季度若採合計，確認同幣別、每股基準、會計口徑及可比性，註明「四季稀釋 EPS 合計（近似）」；若期內股數改變導致合計不具可比性，優先報告的完整 12 月 EPS 或可核實的供應者 TTM，不強行計算。只有年報的公司使用最新已披露整年須明示期末，並確認沒有更新完整 TTM；超過 366 日或期間不足/不明、未核最新報告、只有調整後數據或發佈時點不明者一律待核。不可使用截止後才發布的財報，亦不可把 YTD 與單季重複加總。
+- 價格命中公司逐一查驗，只有 EPS 嚴格 >0 且有效有限正值 TTM P/E 才可列入第三段。EPS 0/負值一律排除；待核不列示個別公司。TTM P/E 用本週最後正式收盤的同幣別、同股別價格除以已核 TTM 稀釋 EPS，或核實同日、同口徑資料提供者的 trailing P/E；外幣與 ADR 比率必須能以可靠來源換算、明列依據。N/A、負值、0、無限或僅有 forward P/E 一律排除。附 EPS 值、幣別、期末、實際公布日期、TTM P/E、來源連結及必要計算口徑；統計命中價格／EPS 正值且 P/E 有效／EPS 非正值／EPS 待核／P/E 無效或待核排除數。第一、二段不設此篩選。
+
 ## 選配工具 (Python 3.10+ 標準庫)
 
 在本 Skill 目錄執行，輸出放在授權的私有工作區，不提交原始資料、使用者持股或金鑰。無 shell 工具時手動驗算，明示沒有執行程式。按官方交易所日曆建立 calendar.json；示例（2027-01-03 台灣週報，美東 2027-01-01 休市、12/25 休市）：
@@ -50,3 +56,14 @@ fetch_grouped 只用授權的 MASSIVE_API_KEY、固定官方 HTTPS endpoint/無�
 補足每個實際日期的已驗證價格；缺失的列不要填0、不要跨日填值。instruments type 支援 common/ordinary/adr/ads/reit/bdc/royalty_trust/partnership_equity（不符合範圍的 type 例如 etf/warrant 被排除；unverified 只作候選），同一 security_id 跨期必須可證明同證券。同日衝突來源需解決，不可自動選值。coverage.level 僅在日期化完整證券全集與 feed 覆蓋已驗證時使用 full_universe（結果仍僅表示提供者聲明的集合）；任何缺日/未驗身份自動降級。程式輸出每日最極端合格正負變動及日期、全週報酬、合格與缺漏狀態、覆蓋數和來源，百分比精確判斷後才四捨五入呈報。兩端點皆有價格時可計算整週，若中間缺日仍標每日掃描不完整；IPO 無前週基準則全週待核。所有實際資料需重新查證、不得把算術正確當來源已驗證。
 
 公開歷史表可能只顯示四捨五入股價、而百分比由高精度底層價格算出；如二者不一致，核對更高精度資料及企業行動。若數值差異雖小但跨過門檻，暫列待核。不可將低精度顯示值計算後的很多小數當精確報價。
+
+正式名單模式：先用 scan／grouped 得到數字候選，不將候選直接發布；查驗價格命中公司的最新已公布 TTM EPS，將真實資料加入 normalized JSON 的 as_of（含時區）與各 instruments.eps_ttm、instruments.pe_ttm 欄位，例如虛構值：
+
+    "as_of": "2027-01-03T09:00:00+08:00"
+    "eps_ttm": {"value":"1.23","basis":"reported_diluted_ttm","period_end":"2026-09-30","published_at":"2026-11-05T16:05:00-05:00","currency":"USD","source_url":"https://example.org/filing"}
+
+    "pe_ttm": {"value":"28","date":"2026-12-31","basis":"trailing_reported_diluted","source_url":"https://example.org/price-and-eps"}
+
+    python scripts/weekly_movers.py publishable /private/normalized-with-eps.json --out /private/positive-eps-movers.json
+
+publishable 只輸出身份已確認、EPS 正數、有效有限正值 trailing P/E、來源及期末/公布時間欄位有效的價格命中列；未核、不正、未來公告、過期和非報告稀釋口徑排除並計數。腳本僅驗 metadata 及數學，無法代替人工/模型核對「最新」及實際資料內容。

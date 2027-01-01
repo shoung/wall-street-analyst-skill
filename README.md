@@ -6,7 +6,7 @@
 |---|---|
 | [wall-street-analyst](skills/wall-street-analyst/SKILL.md) | 個股基本面、公司比較、財務建模、估值、交易分析或單分析師投資備忘錄。保留 DCF、三表、M&A、LBO、可比公司、先例交易、IPO、信用、SOTP、單位經濟、敏感度/情境、投資備忘錄十二框架，加上企業品質與反向 DCF。 |
 | [investment-committee](skills/investment-committee/SKILL.md) | 明確要求委員會、多視角辯論、投資論點檢驗及 PM 決議。預設五核心角色、TA/SA 依問題加入，完整七角色可指定。共用證據包、盲態獨立初評、反證、重算、保留分歧，不以投票當投資依據。無獨立子代理時如實標單模型多視角。 |
-| [us-stock-brief](skills/us-stock-brief/SKILL.md) | 美股快報：下週財報日曆、本週財報／新聞及單日絕對漲跌 >20%、單週 >30% 名單。正式交易日收盤、拆併股及涵蓋率查核；可獨立每週執行。 |
+| [us-stock-brief](skills/us-stock-brief/SKILL.md) | 美股快報：下週財報日曆、本週財報／新聞及單日絕對漲跌 >20%、單週 >30% 且近 12 個月已公布稀釋 EPS >0 且有效正值 TTM 本益比的名單。正式交易日收盤、拆併股及涵蓋率查核；可獨立每週執行。 |
 
 ## Installation
 
