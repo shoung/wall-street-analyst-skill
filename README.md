@@ -10,6 +10,7 @@
 - 🇹🇼 **Taiwan stock auto-adaptation** — automatically adjusts risk-free rate, ERP, peer group, dividend policy, and data sources when analyzing TW stocks
 - 📄 **Professional HTML report** output in vintage Wall Street Journal newspaper style
 - 🎯 **Valuation bands**: optimistic / base / pessimistic scenarios with sensitivity matrices
+- 🏛️ **Investment Committee sub-workflow**: seven analyst perspectives, structured debate, and a Portfolio Manager verdict built into this skill
 
 ## Frameworks Included
 
@@ -27,6 +28,8 @@
 | 10 | Operating Model & Unit Economics | SaaS / growth stage analysis |
 | 11 | Sensitivity & Scenario Analysis | What-if modeling |
 | 12 | Investment Committee Memo | Full investment recommendation |
+
+The Investment Committee is also available as an integrated sub-workflow for multi-perspective analysis. It adds data validation, seven analyst roles, two rounds of debate, a final PM verdict, and optional local decision memory. See [`references/investment-committee.md`](references/investment-committee.md). It is part of this skill and does not need to be installed separately.
 
 ## Installation
 
@@ -50,6 +53,7 @@ In conversation with an OpenClaw agent that has this skill loaded, just say:
 - *"Build a DCF model for NVDA"*
 - *"Show me an LBO for a mid-cap company"*
 - *"Compare MSFT and GOOGL"*
+- *"Use the investment committee to analyze TSM"*
 
 ## License
 
